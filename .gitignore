@@ -1,0 +1,16 @@
+# Build outputs
+*.o
+minishell
+
+# Debugging outputs
+core
+core.*
+*.tmp
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+
+# Temporary test outputs
+tests/tmp/
