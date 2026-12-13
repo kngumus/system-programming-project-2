@@ -1,0 +1,51 @@
+bash tests/test_suite.sh
+============================================
+ SysProg Project 2 - Automated Test Suite
+============================================
+
+=== MINI-SHELL CORE ===
+[PASS] External command execution
+[PASS] Quotes, escapes and empty input
+[PASS] Parent waits for child completion
+[PASS] External command error handling
+[PASS] EOF and exit handling
+
+=== REDIRECTION ===
+[PASS] Output, append and truncation
+[PASS] Standard input redirection
+[PASS] Standard error redirection
+[PASS] Order: > file 2>&1
+[PASS] Order: 2>&1 > file
+[PASS] Arbitrary descriptors 3 and 9
+[PASS] Compact syntax and quoted filenames
+[PASS] Parent descriptors remain unchanged
+[PASS] Invalid syntax and recovery
+[PASS] File opening failures and recovery
+
+=== DIRECTORY LISTING ===
+[PASS] Classification, sorting and Linux comparison
+[PASS] Default directory listing
+[PASS] Directory listing errors
+
+=== DIRECTORY TRAVERSAL ===
+[PASS] Nested tree, hidden files and symlink exclusion
+[PASS] Empty directory
+[PASS] Default traversal directory
+[PASS] Logical size conversion and redirection
+[PASS] 81 directories under 16-descriptor limit
+[PASS] Invalid paths and symbolic root links
+[PASS] Permission error and continued traversal
+
+============================================
+ TEST SUMMARY
+============================================
+Passed:  25
+Failed:  0
+Skipped: 0
+Total:   25
+
+Pending teammate test groups:
+ - Inode tracking and hard-link deduplication
+ - File and link operations
+ - I/O buffering benchmark
+RESULT: PASS

@@ -22,3 +22,8 @@ src/%.o: src/%.c
 
 clean:
 	rm -f $(OBJ) $(DEP) $(TARGET)
+
+.PHONY: test
+
+test: $(TARGET)
+	bash tests/test_suite.sh
