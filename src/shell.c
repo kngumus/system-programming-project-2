@@ -1,5 +1,6 @@
 #include "shell.h"
 #include "redirection.h"
+#include "dir_manager.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -319,6 +320,19 @@ static int execute_command(const Command *cmd)
         if (apply_redirections(cmd->redirs,
                                cmd->redir_count) != 0) {
             _exit(1);
+        }
+
+        /* Execute custom directory commands internally. */
+        if (strcmp(cmd->argv[0], "myls") == 0) {
+
+            int status = myls(cmd->argc, cmd->argv);
+
+            if (fflush(stdout) == EOF) {
+                perror("fflush");
+                status = 1;
+            }
+
+            _exit(status);
         }
 
         execvp(cmd->argv[0], cmd->argv);
