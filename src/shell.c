@@ -323,9 +323,16 @@ static int execute_command(const Command *cmd)
         }
 
         /* Execute custom directory commands internally. */
-        if (strcmp(cmd->argv[0], "myls") == 0) {
+        if (strcmp(cmd->argv[0], "myls") == 0 ||
+            strcmp(cmd->argv[0], "mydu") == 0) {
 
-            int status = myls(cmd->argc, cmd->argv);
+            int status;
+
+            if (strcmp(cmd->argv[0], "myls") == 0) {
+                status = myls(cmd->argc, cmd->argv);
+            } else {
+                status = mydu(cmd->argc, cmd->argv);
+            }
 
             if (fflush(stdout) == EOF) {
                 perror("fflush");
