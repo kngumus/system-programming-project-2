@@ -1,129 +1,306 @@
 #include "shell.h"
+#include "redirection.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 #include <errno.h>
+#include <limits.h>
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 
 typedef struct {
     char **argv;
-    char *storage;
     size_t argc;
+    Redirection *redirs;
+    size_t redir_count;
 } Command;
 
-/* Release memory allocated during command parsing. */
+typedef enum {
+    TOKEN_END,
+    TOKEN_WORD,
+    TOKEN_REDIRECTION
+} TokenType;
+
+typedef struct {
+    TokenType type;
+    char *word;
+    Redirection redir;
+} Token;
+
+/* Release all memory owned by a parsed command. */
 static void free_command(Command *cmd)
 {
-    free(cmd->argv);
-    free(cmd->storage);
-
-    cmd->argv = NULL;
-    cmd->storage = NULL;
-    cmd->argc = 0;
-}
-
-/* Convert the input line into a NULL-terminated argv array. */
-static int parse_command(const char *line, Command *cmd)
-{
-    size_t length = strlen(line);
-
-    cmd->argc = 0;
-    cmd->argv = calloc(length + 2, sizeof(char *));
-    cmd->storage = malloc(length + 1);
-
-    if (cmd->argv == NULL || cmd->storage == NULL) {
-        perror("memory allocation");
-        free_command(cmd);
-        return -1;
+    for (size_t i = 0; i < cmd->argc; i++) {
+        free(cmd->argv[i]);
     }
 
-    const char *p = line;
-    char *out = cmd->storage;
+    for (size_t i = 0; i < cmd->redir_count; i++) {
+        free(cmd->redirs[i].path);
+    }
 
-    while (*p != '\0') {
+    free(cmd->argv);
+    free(cmd->redirs);
 
-        /* Ignore whitespace between arguments. */
-        while (isspace((unsigned char)*p)) {
+    memset(cmd, 0, sizeof(*cmd));
+}
+
+static int is_operator(char c)
+{
+    return c != '\0' && strchr("<>|&;", c) != NULL;
+}
+
+static int is_delimiter(char c)
+{
+    return c == '\0' ||
+           isspace((unsigned char)c) ||
+           is_operator(c);
+}
+
+/* Read one argument or redirection operator. */
+static int next_token(const char **cursor, Token *token)
+{
+    memset(token, 0, sizeof(*token));
+
+    const char *p = *cursor;
+
+    while (isspace((unsigned char)*p)) {
+        p++;
+    }
+
+    if (*p == '\0') {
+        token->type = TOKEN_END;
+        *cursor = p;
+        return 0;
+    }
+
+    int target_fd = -1;
+
+    /*
+     * Detect explicit output descriptors such as 2>, 3>, 9>.
+     * Digits count as descriptors only when directly followed
+     * by an unquoted output redirection operator.
+     */
+    const char *digits = p;
+
+    while (isdigit((unsigned char)*digits)) {
+        digits++;
+    }
+
+    if (digits != p && *digits == '>') {
+
+        errno = 0;
+        long value = strtol(p, NULL, 10);
+
+        if (errno == ERANGE || value > INT_MAX || value < 0) {
+            fprintf(stderr, "Syntax error: invalid file descriptor\n");
+            return -1;
+        }
+
+        target_fd = (int)value;
+        p = digits;
+    }
+
+    if (*p == '<' || *p == '>') {
+
+        token->type = TOKEN_REDIRECTION;
+        token->redir.source_fd = -1;
+
+        if (*p == '<') {
+
+            token->redir.type = REDIR_INPUT;
+            token->redir.target_fd = STDIN_FILENO;
             p++;
-        }
 
-        if (*p == '\0') {
-            break;
-        }
+        } else {
 
-        cmd->argv[cmd->argc++] = out;
-
-        char quote = '\0';
-
-        while (*p != '\0') {
-
-            if (quote == '\0' &&
-                isspace((unsigned char)*p)) {
-                break;
+            if (target_fd == -1) {
+                target_fd = STDOUT_FILENO;
             }
 
-            /* Open a quoted section. */
-            if (quote == '\0' &&
-                (*p == '\'' || *p == '"')) {
-                quote = *p++;
-                continue;
-            }
+            token->redir.target_fd = target_fd;
+            token->redir.type = REDIR_TRUNCATE;
+            p++;
 
-            /* Close a quoted section. */
-            if (quote != '\0' && *p == quote) {
-                quote = '\0';
+            if (*p == '>') {
+                token->redir.type = REDIR_APPEND;
                 p++;
-                continue;
             }
 
-            /* Handle escaped characters outside single quotes. */
-            if (*p == '\\' && quote != '\'') {
+            if (*p == '&') {
 
-                if (*(p + 1) == '\0') {
+                /* Support the required 2>&1 duplication. */
+                if (target_fd != STDERR_FILENO ||
+                    token->redir.type != REDIR_TRUNCATE ||
+                    p[1] != '1' ||
+                    !is_delimiter(p[2])) {
+
                     fprintf(stderr,
-                            "Syntax error: incomplete escape\n");
-                    free_command(cmd);
+                            "Syntax error: unsupported descriptor duplication\n");
                     return -1;
                 }
 
-                p++;
+                token->redir.type = REDIR_DUP;
+                token->redir.source_fd = STDOUT_FILENO;
+
+                p += 2;
+            }
+        }
+
+        *cursor = p;
+        return 0;
+    }
+
+    if (is_operator(*p)) {
+        fprintf(stderr,
+                "Syntax error: unsupported operator '%c'\n",
+                *p);
+        return -1;
+    }
+
+    char *word = malloc(strlen(p) + 1);
+
+    if (word == NULL) {
+        perror("malloc");
+        return -1;
+    }
+
+    char *out = word;
+    char quote = '\0';
+
+    while (*p != '\0') {
+
+        if (quote == '\0' && is_delimiter(*p)) {
+            break;
+        }
+
+        if (quote == '\0' && (*p == '\'' || *p == '"')) {
+            quote = *p++;
+            continue;
+        }
+
+        if (quote != '\0' && *p == quote) {
+            quote = '\0';
+            p++;
+            continue;
+        }
+
+        if (*p == '\\' && quote != '\'') {
+
+            if (p[1] == '\0') {
+                fprintf(stderr, "Syntax error: incomplete escape\n");
+                free(word);
+                return -1;
+            }
+
+            /*
+             * Inside double quotes, preserve backslashes
+             * before ordinary characters, including \n.
+             */
+            if (quote == '"' &&
+                strchr("$`\"\\", p[1]) == NULL) {
+
                 *out++ = *p++;
                 continue;
             }
 
-            /* Operators will be handled in the next phase. */
-            if (quote == '\0' &&
-                strchr("<>|&;", *p) != NULL) {
-                fprintf(stderr,
-                        "Syntax error: unsupported operator '%c'\n",
-                        *p);
-                free_command(cmd);
-                return -1;
-            }
-
+            p++;
             *out++ = *p++;
+            continue;
         }
 
-        if (quote != '\0') {
-            fprintf(stderr,
-                    "Syntax error: unmatched quote\n");
-            free_command(cmd);
-            return -1;
-        }
-
-        *out++ = '\0';
+        *out++ = *p++;
     }
 
-    cmd->argv[cmd->argc] = NULL;
+    if (quote != '\0') {
+        fprintf(stderr, "Syntax error: unmatched quote\n");
+        free(word);
+        return -1;
+    }
+
+    *out = '\0';
+
+    token->type = TOKEN_WORD;
+    token->word = word;
+
+    *cursor = p;
 
     return 0;
 }
 
-/* Execute an external command in a separate child process. */
+/* Build argv and preserve redirection order separately. */
+static int parse_command(const char *line, Command *cmd)
+{
+    size_t capacity = strlen(line) + 1;
+
+    cmd->argv = calloc(capacity, sizeof(*cmd->argv));
+    cmd->redirs = calloc(capacity, sizeof(*cmd->redirs));
+
+    if (cmd->argv == NULL || cmd->redirs == NULL) {
+        perror("calloc");
+        free_command(cmd);
+        return -1;
+    }
+
+    const char *cursor = line;
+
+    while (1) {
+
+        Token token;
+
+        if (next_token(&cursor, &token) != 0) {
+            free_command(cmd);
+            return -1;
+        }
+
+        if (token.type == TOKEN_END) {
+            break;
+        }
+
+        if (token.type == TOKEN_WORD) {
+            cmd->argv[cmd->argc++] = token.word;
+            continue;
+        }
+
+        Redirection redir = token.redir;
+
+        /* All file redirections require a path argument. */
+        if (redir.type != REDIR_DUP) {
+
+            Token filename;
+
+            if (next_token(&cursor, &filename) != 0) {
+                free_command(cmd);
+                return -1;
+            }
+
+            if (filename.type != TOKEN_WORD) {
+                fprintf(stderr,
+                        "Syntax error: missing redirection filename\n");
+                free_command(cmd);
+                return -1;
+            }
+
+            redir.path = filename.word;
+        }
+
+        cmd->redirs[cmd->redir_count++] = redir;
+    }
+
+    cmd->argv[cmd->argc] = NULL;
+
+    if (cmd->argc == 0 && cmd->redir_count > 0) {
+        fprintf(stderr, "Syntax error: missing command\n");
+        free_command(cmd);
+        return -1;
+    }
+
+    return 0;
+}
+
+/* Execute a command in a child process. */
 static int execute_command(const Command *cmd)
 {
     pid_t pid = fork();
@@ -134,10 +311,18 @@ static int execute_command(const Command *cmd)
     }
 
     if (pid == 0) {
-        /* Child process. */
+
+        /*
+         * Only the child changes its descriptors.
+         * The parent shell remains unaffected.
+         */
+        if (apply_redirections(cmd->redirs,
+                               cmd->redir_count) != 0) {
+            _exit(1);
+        }
+
         execvp(cmd->argv[0], cmd->argv);
 
-        /* Reached only when execvp() fails. */
         int saved_errno = errno;
 
         perror(cmd->argv[0]);
@@ -145,7 +330,6 @@ static int execute_command(const Command *cmd)
         _exit(saved_errno == ENOENT ? 127 : 126);
     }
 
-    /* Parent process waits for the child. */
     int status;
     pid_t result;
 
@@ -173,7 +357,6 @@ static int execute_command(const Command *cmd)
     return 1;
 }
 
-/* Main interactive shell loop. */
 int shell_run(void)
 {
     char *line = NULL;
@@ -182,6 +365,9 @@ int shell_run(void)
     int last_status = 0;
     int interactive = isatty(STDIN_FILENO);
 
+    /* Avoid reading ahead into input intended for a child. */
+    setvbuf(stdin, NULL, _IONBF, 0);
+
     while (1) {
 
         if (interactive) {
@@ -189,9 +375,7 @@ int shell_run(void)
             fflush(stdout);
         }
 
-        ssize_t length = getline(&line,
-                                 &capacity,
-                                 stdin);
+        ssize_t length = getline(&line, &capacity, stdin);
 
         if (length == -1) {
 
@@ -207,7 +391,6 @@ int shell_run(void)
             break;
         }
 
-        /* Remove the newline returned by getline(). */
         if (length > 0 && line[length - 1] == '\n') {
             line[length - 1] = '\0';
         }
@@ -219,19 +402,15 @@ int shell_run(void)
             continue;
         }
 
-        /* Ignore empty input. */
         if (cmd.argc == 0) {
             free_command(&cmd);
             continue;
         }
 
-        /* Built-in command: exit. */
         if (strcmp(cmd.argv[0], "exit") == 0) {
 
-            if (cmd.argc != 1) {
-                fprintf(stderr,
-                        "Usage: exit\n");
-
+            if (cmd.argc != 1 || cmd.redir_count != 0) {
+                fprintf(stderr, "Usage: exit\n");
                 free_command(&cmd);
                 last_status = 2;
                 continue;

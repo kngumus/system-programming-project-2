@@ -4,8 +4,9 @@ CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -g
 
 TARGET = minishell
 
-SRC = src/main.c src/shell.c
+SRC = src/main.c src/shell.c src/redirection.c
 OBJ = $(SRC:.c=.o)
+DEP = $(OBJ:.o=.d)
 
 .PHONY: all clean
 
@@ -15,9 +16,9 @@ $(TARGET): $(OBJ)
 	$(CC) $(CFLAGS) $(OBJ) -o $(TARGET)
 
 src/%.o: src/%.c
-	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
 
-$(OBJ): include/shell.h
+-include $(DEP)
 
 clean:
-	rm -f $(OBJ) $(TARGET)
+	rm -f $(OBJ) $(DEP) $(TARGET)
