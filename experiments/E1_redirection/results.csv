@@ -1,0 +1,46 @@
+scenario,repetition,command,stdout_capture,stderr_capture,file_created,file_content,exit_status,result
+baseline,1,sh -c 'echo STDOUT; echo STDERR >&2',"STDOUT
+","STDERR
+",False,,0,PASS
+baseline,2,sh -c 'echo STDOUT; echo STDERR >&2',"STDOUT
+","STDERR
+",False,,0,PASS
+baseline,3,sh -c 'echo STDOUT; echo STDERR >&2',"STDOUT
+","STDERR
+",False,,0,PASS
+stdout_only,1,sh -c 'echo STDOUT; echo STDERR >&2' > out.txt,,"STDERR
+",True,"STDOUT
+",0,PASS
+stdout_only,2,sh -c 'echo STDOUT; echo STDERR >&2' > out.txt,,"STDERR
+",True,"STDOUT
+",0,PASS
+stdout_only,3,sh -c 'echo STDOUT; echo STDERR >&2' > out.txt,,"STDERR
+",True,"STDOUT
+",0,PASS
+stderr_only,1,sh -c 'echo STDOUT; echo STDERR >&2' 2> out.txt,"STDOUT
+",,True,"STDERR
+",0,PASS
+stderr_only,2,sh -c 'echo STDOUT; echo STDERR >&2' 2> out.txt,"STDOUT
+",,True,"STDERR
+",0,PASS
+stderr_only,3,sh -c 'echo STDOUT; echo STDERR >&2' 2> out.txt,"STDOUT
+",,True,"STDERR
+",0,PASS
+stdout_then_dup,1,sh -c 'echo STDOUT; echo STDERR >&2' > out.txt 2>&1,,,True,"STDOUT
+STDERR
+",0,PASS
+stdout_then_dup,2,sh -c 'echo STDOUT; echo STDERR >&2' > out.txt 2>&1,,,True,"STDOUT
+STDERR
+",0,PASS
+stdout_then_dup,3,sh -c 'echo STDOUT; echo STDERR >&2' > out.txt 2>&1,,,True,"STDOUT
+STDERR
+",0,PASS
+dup_then_stdout,1,sh -c 'echo STDOUT; echo STDERR >&2' 2>&1 > out.txt,"STDERR
+",,True,"STDOUT
+",0,PASS
+dup_then_stdout,2,sh -c 'echo STDOUT; echo STDERR >&2' 2>&1 > out.txt,"STDERR
+",,True,"STDOUT
+",0,PASS
+dup_then_stdout,3,sh -c 'echo STDOUT; echo STDERR >&2' 2>&1 > out.txt,"STDERR
+",,True,"STDOUT
+",0,PASS

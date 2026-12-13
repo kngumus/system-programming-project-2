@@ -1,0 +1,99 @@
+
+=== E1: REDIRECTION ORDER ===
+[PASS] baseline run 1
+[PASS] baseline run 2
+[PASS] baseline run 3
+[PASS] stdout_only run 1
+[PASS] stdout_only run 2
+[PASS] stdout_only run 3
+[PASS] stderr_only run 1
+[PASS] stderr_only run 2
+[PASS] stderr_only run 3
+[PASS] stdout_then_dup run 1
+[PASS] stdout_then_dup run 2
+[PASS] stdout_then_dup run 3
+[PASS] dup_then_stdout run 1
+[PASS] dup_then_stdout run 2
+[PASS] dup_then_stdout run 3
+E1 verification: 15/15 passed
+
+=== E2: DIRECTORY TRAVERSAL ===
+Preparing controlled test datasets...
+Prepared: files=100, depth=1, directories=41
+Prepared: files=100, depth=10, directories=41
+Prepared: files=100, depth=40, directories=41
+Prepared: files=1000, depth=1, directories=41
+Prepared: files=1000, depth=10, directories=41
+Prepared: files=1000, depth=40, directories=41
+Prepared: files=5000, depth=1, directories=41
+Prepared: files=5000, depth=10, directories=41
+Prepared: files=5000, depth=40, directories=41
+
+Performing one warm-up per configuration...
+
+Starting measured runs...
+[PASS] run=1 files= 5000 depth=40 time=15.048 ms
+[PASS] run=1 files= 1000 depth=40 time=4.805 ms
+[PASS] run=1 files=  100 depth= 1 time=2.141 ms
+[PASS] run=1 files=  100 depth=40 time=2.276 ms
+[PASS] run=1 files=  100 depth=10 time=2.289 ms
+[PASS] run=1 files= 1000 depth= 1 time=3.810 ms
+[PASS] run=1 files= 1000 depth=10 time=3.930 ms
+[PASS] run=1 files= 5000 depth=10 time=10.955 ms
+[PASS] run=1 files= 5000 depth= 1 time=10.935 ms
+[PASS] run=2 files=  100 depth=10 time=2.319 ms
+[PASS] run=2 files= 1000 depth=40 time=4.769 ms
+[PASS] run=2 files= 5000 depth= 1 time=12.825 ms
+[PASS] run=2 files= 5000 depth=10 time=13.001 ms
+[PASS] run=2 files= 1000 depth=10 time=4.035 ms
+[PASS] run=2 files= 1000 depth= 1 time=4.619 ms
+[PASS] run=2 files=  100 depth= 1 time=2.351 ms
+[PASS] run=2 files=  100 depth=40 time=2.215 ms
+[PASS] run=2 files= 5000 depth=40 time=16.431 ms
+[PASS] run=3 files= 5000 depth=10 time=13.731 ms
+[PASS] run=3 files=  100 depth=40 time=2.340 ms
+[PASS] run=3 files=  100 depth= 1 time=2.091 ms
+[PASS] run=3 files= 5000 depth= 1 time=12.263 ms
+[PASS] run=3 files= 5000 depth=40 time=15.792 ms
+[PASS] run=3 files=  100 depth=10 time=2.298 ms
+[PASS] run=3 files= 1000 depth= 1 time=4.043 ms
+[PASS] run=3 files= 1000 depth=40 time=4.639 ms
+[PASS] run=3 files= 1000 depth=10 time=4.488 ms
+[PASS] run=4 files= 1000 depth= 1 time=3.844 ms
+[PASS] run=4 files=  100 depth= 1 time=2.081 ms
+[PASS] run=4 files= 1000 depth=10 time=3.908 ms
+[PASS] run=4 files= 1000 depth=40 time=5.057 ms
+[PASS] run=4 files= 5000 depth= 1 time=12.474 ms
+[PASS] run=4 files= 5000 depth=40 time=16.006 ms
+[PASS] run=4 files=  100 depth=40 time=2.250 ms
+[PASS] run=4 files= 5000 depth=10 time=12.134 ms
+[PASS] run=4 files=  100 depth=10 time=2.080 ms
+[PASS] run=5 files= 1000 depth=10 time=3.841 ms
+[PASS] run=5 files= 5000 depth=40 time=15.656 ms
+[PASS] run=5 files= 5000 depth= 1 time=12.320 ms
+[PASS] run=5 files= 1000 depth= 1 time=3.807 ms
+[PASS] run=5 files=  100 depth=10 time=2.194 ms
+[PASS] run=5 files=  100 depth=40 time=2.376 ms
+[PASS] run=5 files= 5000 depth=10 time=11.887 ms
+[PASS] run=5 files=  100 depth= 1 time=2.234 ms
+[PASS] run=5 files= 1000 depth=40 time=5.773 ms
+
+=== E2 SUMMARY ===
+  Files  Depth     Mean(ms)   StdDev(ms)  Errors   Passed
+    100      1        2.180        0.113       0    5/5
+    100     10        2.236        0.099       0    5/5
+    100     40        2.292        0.066       0    5/5
+   1000      1        4.025        0.346       0    5/5
+   1000     10        4.041        0.260       0    5/5
+   1000     40        5.009        0.453       0    5/5
+   5000      1       12.163        0.721       0    5/5
+   5000     10       12.342        1.065       0    5/5
+   5000     40       15.786        0.506       0    5/5
+
+E2 verification: 45/45 passed
+
+=== EXPERIMENTS COMPLETE ===
+E1: experiments/E1_redirection/results.csv
+E2: experiments/E2_traversal/raw_results.csv
+E2: experiments/E2_traversal/summary.csv
+Environment: experiments/environment.txt
