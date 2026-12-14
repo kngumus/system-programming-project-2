@@ -324,36 +324,38 @@ static int execute_command(const Command *cmd)
         }
 
         /* Execute custom commands internally. */
-        if (strcmp(cmd->argv[0], "myls") == 0 ||
-            strcmp(cmd->argv[0], "mydu") == 0 ||
-            strcmp(cmd->argv[0], "mylink") == 0 ||
-            strcmp(cmd->argv[0], "mysymlink") == 0 ||
-            strcmp(cmd->argv[0], "myreadlink") == 0) {
+        /* Execute custom commands internally. */
+        static const struct {
+            const char *name;
+            int (*handler)(size_t, char **);
+        } builtins[] = {
+            {"myls",       myls},
+            {"mydu",       mydu},
+            {"mylink",     mylink},
+            {"mysymlink",  mysymlink},
+            {"myreadlink", myreadlink},
+            {"mychmod",    mychmod},
+            {"myumask",    myumask},
+            {"myunlink",   myunlink}
+        };
 
-            int status;
+        size_t count = sizeof(builtins) / sizeof(builtins[0]);
 
-            if (strcmp(cmd->argv[0], "myls") == 0) {
-                status = myls(cmd->argc, cmd->argv);
+        for (size_t i = 0; i < count; i++) {
+            if (strcmp(cmd->argv[0], builtins[i].name) == 0) {
 
-            } else if (strcmp(cmd->argv[0], "mydu") == 0) {
-                status = mydu(cmd->argc, cmd->argv);
+                int status = builtins[i].handler(
+                    cmd->argc,
+                    cmd->argv
+                );
 
-            } else if (strcmp(cmd->argv[0], "mylink") == 0) {
-                status = mylink(cmd->argc, cmd->argv);
+                if (fflush(stdout) == EOF) {
+                    perror("fflush");
+                    status = 1;
+                }
 
-            } else if (strcmp(cmd->argv[0], "mysymlink") == 0) {
-                status = mysymlink(cmd->argc, cmd->argv);
-
-            } else {
-                status = myreadlink(cmd->argc, cmd->argv);
+                _exit(status);
             }
-
-            if (fflush(stdout) == EOF) {
-                perror("fflush");
-                status = 1;
-            }
-
-            _exit(status);
         }
         execvp(cmd->argv[0], cmd->argv);
 
