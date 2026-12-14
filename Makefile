@@ -4,7 +4,7 @@ CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -g
 
 TARGET = minishell
 
-SRC = src/main.c src/shell.c src/redirection.c src/dir_manager.c src/inode_tracker.c src/file_ops.c
+SRC = src/main.c src/shell.c src/redirection.c src/dir_manager.c src/inode_tracker.c src/file_ops.c src/benchmark.c
 OBJ = $(SRC:.c=.o)
 DEP = $(OBJ:.o=.d)
 

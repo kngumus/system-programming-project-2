@@ -2,7 +2,7 @@
 #include "shell.h"
 #include "redirection.h"
 #include "dir_manager.h"
-
+#include "benchmark.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -336,7 +336,8 @@ static int execute_command(const Command *cmd)
             {"myreadlink", myreadlink},
             {"mychmod",    mychmod},
             {"myumask",    myumask},
-            {"myunlink",   myunlink}
+            {"myunlink",   myunlink},
+            {"mycat_bench", mycat_bench}
         };
 
         size_t count = sizeof(builtins) / sizeof(builtins[0]);
