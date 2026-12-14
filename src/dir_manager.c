@@ -1,3 +1,4 @@
+#include "inode_tracker.h"
 #include "dir_manager.h"
 
 #include <stdio.h>
@@ -583,12 +584,7 @@ static void print_walk_stats(const WalkStats *stats)
     printf("Errors: %" PRIuMAX "\n", stats->errors);
 }
 
-/*
- * Preliminary mydu command.
- *
- * Only the untracked mode is available until the
- * teammate's inode-tracking module is integrated.
- */
+/* Directory size analysis with optional hard-link tracking. */
 int mydu(size_t argc, char **argv)
 {
     if (argc > 3 ||
@@ -600,27 +596,37 @@ int mydu(size_t argc, char **argv)
         return 2;
     }
 
-    if (argc < 2 || strcmp(argv[1], "-n") != 0) {
+    int track_files = !(argc >= 2 &&
+                        strcmp(argv[1], "-n") == 0);
 
-        fprintf(stderr,
-                "mydu: inode tracking is pending integration.\n"
-                "Use mydu -n [directory] for traversal tests.\n");
+    const char *directory = ".";
 
-        return 2;
+    if (track_files && argc == 2) {
+        directory = argv[1];
+    } else if (!track_files && argc == 3) {
+        directory = argv[2];
     }
 
-    const char *directory = argc == 3 ? argv[2] : ".";
+    InodeTracker tracker;
 
-    WalkStats stats;
+    if (inode_tracker_init(&tracker, track_files) == -1) {
+        perror("mydu: inode tracker initialization");
+        return 1;
+    }
+
+    WalkStats stats = {0};
 
     int status = walk_directory(
         directory,
         &stats,
-        NULL,
-        NULL
+        inode_tracker_visit,
+        &tracker
     );
 
-    printf("Mode: inode tracking disabled\n");
+    inode_tracker_destroy(&tracker);
+
+    printf("Mode: inode tracking %s\n",
+           track_files ? "enabled" : "disabled");
 
     print_walk_stats(&stats);
 
