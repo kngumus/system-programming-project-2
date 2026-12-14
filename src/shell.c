@@ -1,3 +1,4 @@
+#include "file_ops.h"
 #include "shell.h"
 #include "redirection.h"
 #include "dir_manager.h"
@@ -322,16 +323,29 @@ static int execute_command(const Command *cmd)
             _exit(1);
         }
 
-        /* Execute custom directory commands internally. */
+        /* Execute custom commands internally. */
         if (strcmp(cmd->argv[0], "myls") == 0 ||
-            strcmp(cmd->argv[0], "mydu") == 0) {
+            strcmp(cmd->argv[0], "mydu") == 0 ||
+            strcmp(cmd->argv[0], "mylink") == 0 ||
+            strcmp(cmd->argv[0], "mysymlink") == 0 ||
+            strcmp(cmd->argv[0], "myreadlink") == 0) {
 
             int status;
 
             if (strcmp(cmd->argv[0], "myls") == 0) {
                 status = myls(cmd->argc, cmd->argv);
-            } else {
+
+            } else if (strcmp(cmd->argv[0], "mydu") == 0) {
                 status = mydu(cmd->argc, cmd->argv);
+
+            } else if (strcmp(cmd->argv[0], "mylink") == 0) {
+                status = mylink(cmd->argc, cmd->argv);
+
+            } else if (strcmp(cmd->argv[0], "mysymlink") == 0) {
+                status = mysymlink(cmd->argc, cmd->argv);
+
+            } else {
+                status = myreadlink(cmd->argc, cmd->argv);
             }
 
             if (fflush(stdout) == EOF) {
@@ -341,7 +355,6 @@ static int execute_command(const Command *cmd)
 
             _exit(status);
         }
-
         execvp(cmd->argv[0], cmd->argv);
 
         int saved_errno = errno;
