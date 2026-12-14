@@ -1,10 +1,10 @@
 # SysProg Project 2 — Custom Mini-Shell and File System Analysis Tool
 
-C11 / Linux POSIX project for the System Programming course. This repository is at the Student 1 + directory traversal handover milestone, not yet the full team submission.
+C11 mini-shell and filesystem experiments for Linux or WSL2. Build inside the Linux filesystem for POSIX permissions and link tests.
 
 ## Build and run
 
-Use Linux or WSL2, preferably in the Linux filesystem rather than a Windows-mounted path. Required: GCC, GNU Make and Bash. Python 3 is used for experiments, not for the C application.
+Use Linux or WSL2, preferably in the Linux filesystem rather than a Windows-mounted path. Required: GCC, GNU Make and Bash. Tests also use GNU coreutils, grep, cmp and other standard Linux utilities. Python 3 runs the experiments and Matplotlib renders figures.
 
 ```sh
 make clean
@@ -34,44 +34,70 @@ External commands are resolved through `execvp()`, executed in a child created w
 | `sh -c 'echo OUT; echo ERR >&2' 2>&1 > only.txt` | stderr to previous stdout, stdout to file |
 | `sh -c 'echo FD3 >&3' 3> fd3.txt` | Redirect a numeric descriptor |
 | `myls -F [directory]` | Sorted directory listing with classification |
-| `mydu -n [directory]` | Preliminary, untracked directory traversal |
+| `mydu [directory]` | Count regular files once per device and inode pair |
+| `mydu -n [directory]` | Count each regular file name, retaining directory tracking |
+| `mylink source target` | Create a hard link |
+| `mysymlink target link_name` | Create a symbolic link |
+| `myreadlink link_name` | Print the stored target path |
+| `mychmod mode file` | Set an octal mode up to 07777 |
+| `myumask mask` | Demonstrate an octal mask on a temporary file requested with mode 0666 |
+| `myunlink file` | Remove one directory entry |
+| `mycat_bench source prefix [method]` | Copy using one method or all ten configurations |
 | `exit` | Exit the mini-shell |
 
 Examples involving output files should be run in a disposable working directory. Never use the same file as both copy source and append target.
 
 `myls` defaults to the current directory, omits dot-prefixed names and prints one name per line sorted using `strcmp()`. Suffixes: `/` directory, `@` symbolic link (including broken links), `*` executable regular file. Other entries are printed without suffix. Metadata is obtained using `lstat()`.
 
-`mydu -n` defaults to the current directory. It sums `st_size` for regular files, including hidden files; skips `.` and `..`, symbolic links and special files. It prints bytes and KiB/MiB, regular-file count, successfully opened directory count and error count. It returns a nonzero status and identifies partial results on traversal errors. The untracked mode may count multiple hard links separately and does not yet track repeated directory inodes. Default `mydu` deliberately reports pending inode integration.
+Both mydu modes default to the current directory. They include hidden regular files, sum logical bytes from st_size, skip symbolic links and special files, and track visited directories. A traversal error produces a diagnostic and nonzero status. Check for partial totals.
 
-## Architecture
+## Reproduce the examples
 
-- `src/main.c`: application entry point.
-- `src/shell.c`, `include/shell.h`: command parsing, ordered redirection list, process execution and built-in dispatch.
-- `src/redirection.c`, `include/redirection.h`: `open()`, `dup2()`, `close()`; redirections applied in the child, left to right.
-- `src/dir_manager.c`, `include/dir_manager.h`: `myls`, iterative path-stack traversal, statistics, optional inode visitor hook.
-- `tests/test_suite.sh`: automated regression tests with isolated temporary directories.
-- `experiments/run_student1.py`: reproducible E1/E2 experiments.
-- `doc/`: verified test log, individual report contribution and handover instructions.
+Run this block in Bash from the project root. It creates an isolated directory and leaves the files there for inspection.
 
-## Tests and experiments
+```bash
+demo=$(mktemp -d) || exit 1
+printf 'Hello' > "$demo/source"
+./minishell <<EOF
+mylink "$demo/source" "$demo/hard"
+mysymlink source "$demo/soft"
+myreadlink "$demo/soft"
+mydu "$demo"
+mydu -n "$demo"
+mychmod 640 "$demo/source"
+myumask 0027
+myunlink "$demo/hard"
+mycat_bench "$demo/source" "$demo/out" B_8192
+EOF
+cmp "$demo/source" "$demo/out_B_8192.bin"
+```
 
-```sh
-make test
+Expect 5 bytes with tracking and 10 without. The mask demonstration runs in a child and restores its mask. It does not change later commands.
+
+Use a **fresh output prefix**. Each benchmark replaces existing regular files named `prefix_METHOD.bin`. Keep the input separate. A uses one-byte system calls, C uses character stdio. B and D use block system calls and block stdio respectively. Append `_128`, `_1024`, `_8192` or `_65536` to B or D. Omit the method to run all ten. The copy command reports execution status. The experiment checks size and content separately.
+
+## Code and tests
+
+- `src/main.c`, `src/shell.c`, `src/redirection.c` handle parsing, process execution and ordered redirection.
+- `src/dir_manager.c` walks the tree with a path stack. `src/inode_tracker.c` implements the visitor.
+- `src/file_ops.c` implements link and permission operations. `src/benchmark.c` implements copying.
+- `make test` runs `tests/test_suite.sh` in disposable directories, including the C inode and open-descriptor tests. The recorded non-root run passed 47/47 with no skips. Root skips permission recovery.
+
+## Reproduce experiments
+
+Run from the root on Linux. Preserve recorded CSVs and figures before rerunning because these commands replace them. Allow at least 220 MiB plus overhead for E4. Keep the machine load stable. E4 uses one random 20 MiB file and three shuffled rounds.
+
+```bash
 python3 experiments/run_student1.py
-```
-
-The recorded Student 1 suite passed 25/25 scenarios on a non-root WSL2 account. E1 passed 15/15 measured trials and E2 passed 45/45 measured trials. These counts apply only to the implemented modules, not to the full assignment. The script clearly identifies pending teammate groups; a root run skips the permission-recovery test.
-
-See `experiments/E1_redirection/results.csv`, `experiments/E2_traversal/raw_results.csv`, `experiments/E2_traversal/summary.csv`, `experiments/environment.txt` and `experiments/student1_experiment_log.txt`. E2 figures are included as PNG and SVG. Optional regeneration (Python with matplotlib installed):
-
-```sh
 python3 experiments/plot_student1.py
+python3 experiments/E3_inode/run_e3.py
+python3 experiments/E3_inode/plot_e3.py
+python3 experiments/E4_benchmark/run_e4.py
+python3 experiments/E4_benchmark/plot_e4.py
 ```
 
-Experiments regenerate their CSVs and create temporary fixtures under the project directory. Preserve the recorded results separately before rerunning if needed. The supplied report contribution describes the original 14 December 2026 measurements.
+E1 and E2 describe the original shell and traversal baseline. E3 and E4 store raw trials, summaries and figures under their experiment directories. See `experiments/E4_benchmark/environment.txt` for the measured environment. E4 times shell startup through process exit, excluding validation.
 
-## Remaining work and known limitations
+## Limitations
 
-The shell is deliberately a subset of POSIX shell syntax: pipes, background execution, job control, variable expansion and full shell compatibility are outside scope. Redirection on `exit` is not supported. Directory traversal assumes a stable tree, with no protection against concurrent path replacement; path lengths are subject to OS limits. The directory walker uses an explicit stack to bound open directory streams to one, with memory proportional to pending paths.
-
-Pending teammate work: inode tracking for regular files and directories, final tracked `mydu` and directory tracking even in `-n`, file/link commands, unlink demonstration, copy benchmark, RQ3/RQ4 and E3/E4, associated tests and report sections. See `doc/HANDOVER.md`. The final integrated report must be a single PDF of at most 10 pages. Final integration, full regression tests, README updates and submission packaging are joint responsibilities.
+The shell omits pipelines, job control, background execution and variable expansion. Redirection on exit is unsupported. Traversal assumes a stable tree. Path lengths are OS-dependent. Benchmark results include cache effects and do not measure durable storage writes. Use a dedicated test directory with no concurrent modifications.

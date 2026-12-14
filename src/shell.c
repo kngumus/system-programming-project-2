@@ -1,7 +1,8 @@
+#include "file_ops.h"
 #include "shell.h"
 #include "redirection.h"
 #include "dir_manager.h"
-
+#include "benchmark.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -322,26 +323,41 @@ static int execute_command(const Command *cmd)
             _exit(1);
         }
 
-        /* Execute custom directory commands internally. */
-        if (strcmp(cmd->argv[0], "myls") == 0 ||
-            strcmp(cmd->argv[0], "mydu") == 0) {
+        /* Execute custom commands internally. */
+        /* Execute custom commands internally. */
+        static const struct {
+            const char *name;
+            int (*handler)(size_t, char **);
+        } builtins[] = {
+            {"myls",       myls},
+            {"mydu",       mydu},
+            {"mylink",     mylink},
+            {"mysymlink",  mysymlink},
+            {"myreadlink", myreadlink},
+            {"mychmod",    mychmod},
+            {"myumask",    myumask},
+            {"myunlink",   myunlink},
+            {"mycat_bench", mycat_bench}
+        };
 
-            int status;
+        size_t count = sizeof(builtins) / sizeof(builtins[0]);
 
-            if (strcmp(cmd->argv[0], "myls") == 0) {
-                status = myls(cmd->argc, cmd->argv);
-            } else {
-                status = mydu(cmd->argc, cmd->argv);
+        for (size_t i = 0; i < count; i++) {
+            if (strcmp(cmd->argv[0], builtins[i].name) == 0) {
+
+                int status = builtins[i].handler(
+                    cmd->argc,
+                    cmd->argv
+                );
+
+                if (fflush(stdout) == EOF) {
+                    perror("fflush");
+                    status = 1;
+                }
+
+                _exit(status);
             }
-
-            if (fflush(stdout) == EOF) {
-                perror("fflush");
-                status = 1;
-            }
-
-            _exit(status);
         }
-
         execvp(cmd->argv[0], cmd->argv);
 
         int saved_errno = errno;

@@ -4,11 +4,11 @@ CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -g
 
 TARGET = minishell
 
-SRC = src/main.c src/shell.c src/redirection.c src/dir_manager.c
+SRC = src/main.c src/shell.c src/redirection.c src/dir_manager.c src/inode_tracker.c src/file_ops.c src/benchmark.c
 OBJ = $(SRC:.c=.o)
 DEP = $(OBJ:.o=.d)
 
-.PHONY: all clean
+.PHONY: all clean test
 
 all: $(TARGET)
 
@@ -22,8 +22,6 @@ src/%.o: src/%.c
 
 clean:
 	rm -f $(OBJ) $(DEP) $(TARGET)
-
-.PHONY: test
 
 test: $(TARGET)
 	bash tests/test_suite.sh

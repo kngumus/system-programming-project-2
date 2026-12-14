@@ -448,10 +448,353 @@ fi
 
 # =========================================================
 # TEAMMATE INTEGRATION POINT
-#
-# Add inode tracking, file operations and benchmark tests
-# here before printing the final summary.
+
 # =========================================================
+# INODE TRACKING AND HARD-LINK DEDUPLICATION
+# =========================================================
+
+test_inode_tracking() {
+    mkdir data || return 1
+
+    printf 'Hello' > data/a.txt
+    printf 'World!!!' > data/b.txt
+
+    ln data/a.txt data/c.txt || return 1
+
+    run_shell "mydu data" || return 1
+
+    grep -q '^Total logical size: 13 bytes ' stdout.txt &&
+    grep -qx 'Regular files: 2' stdout.txt &&
+    grep -qx 'Directories: 1' stdout.txt &&
+    grep -qx 'Errors: 0' stdout.txt
+}
+
+test_disabled_tracking() {
+    mkdir data || return 1
+
+    printf 'Hello' > data/a.txt
+    printf 'World!!!' > data/b.txt
+
+    ln data/a.txt data/c.txt || return 1
+
+    run_shell "mydu -n data" || return 1
+
+    grep -q '^Total logical size: 18 bytes ' stdout.txt &&
+    grep -qx 'Regular files: 3' stdout.txt &&
+    grep -qx 'Errors: 0' stdout.txt
+}
+
+test_nested_hardlinks() {
+    mkdir -p data/sub/deep || return 1
+
+    printf '1234567890' > data/original.txt
+
+    ln data/original.txt data/sub/link1.txt || return 1
+    ln data/original.txt data/sub/deep/link2.txt || return 1
+
+    run_shell "mydu data" || return 1
+
+    grep -q '^Total logical size: 10 bytes ' stdout.txt &&
+    grep -qx 'Regular files: 1' stdout.txt &&
+    grep -qx 'Directories: 3' stdout.txt &&
+    grep -qx 'Errors: 0' stdout.txt
+}
+
+test_inode_symlink_exclusion() {
+    mkdir data || return 1
+
+    printf 'Hello' > data/original.txt
+
+    ln -s original.txt data/soft.txt || return 1
+    ln -s missing.txt data/broken.txt || return 1
+
+    run_shell "mydu data" || return 1
+
+    grep -q '^Total logical size: 5 bytes ' stdout.txt &&
+    grep -qx 'Regular files: 1' stdout.txt &&
+    grep -qx 'Errors: 0' stdout.txt
+}
+
+test_inode_resize() {
+    mkdir data || return 1
+
+    for i in {1..1000}; do
+        printf 'X' > "data/file_$i" || return 1
+    done
+
+    ln data/file_1 data/duplicate || return 1
+
+    run_shell "mydu data" || return 1
+
+    grep -q '^Total logical size: 1000 bytes ' stdout.txt &&
+    grep -qx 'Regular files: 1000' stdout.txt &&
+    grep -qx 'Errors: 0' stdout.txt
+}
+
+test_inode_unit() {
+    gcc -I"$PROJECT_ROOT/include" \
+        -D_POSIX_C_SOURCE=200809L \
+        -std=c11 -Wall -Wextra -Wpedantic \
+        "$PROJECT_ROOT/tests/test_inode_tracker.c" \
+        "$PROJECT_ROOT/src/inode_tracker.c" \
+        -o test_inode || return 1
+
+    ./test_inode > stdout.txt 2> stderr.txt
+}
+
+echo
+echo "=== INODE TRACKING ==="
+
+run_test "Hard-link deduplication" test_inode_tracking
+run_test "Disabled inode tracking" test_disabled_tracking
+run_test "Nested hard links" test_nested_hardlinks
+run_test "Symbolic link exclusion" test_inode_symlink_exclusion
+run_test "Hash table resizing with 1000 files" test_inode_resize
+run_test "Inode tracker unit tests" test_inode_unit
+# =========================================================
+# FILE AND LINK OPERATIONS
+# =========================================================
+
+test_hard_link() {
+    printf 'Hello' > original.txt
+
+    run_shell "mylink original.txt hard.txt" || return 1
+
+    [[ -f hard.txt ]] &&
+    [[ "$(stat -c %i original.txt)" == "$(stat -c %i hard.txt)" ]] &&
+    [[ "$(stat -c %h original.txt)" == "2" ]] &&
+    cmp -s original.txt hard.txt
+}
+
+test_symbolic_link() {
+    printf 'Hello' > original.txt
+
+    run_shell "mysymlink original.txt soft.txt" || return 1
+
+    [[ -L soft.txt ]] &&
+    [[ "$(readlink soft.txt)" == "original.txt" ]] &&
+    cmp -s original.txt soft.txt
+}
+
+test_read_link() {
+    printf 'Hello' > original.txt
+
+    ln -s original.txt soft.txt || return 1
+
+    run_shell "myreadlink soft.txt" || return 1
+
+    expect_file stdout.txt "original.txt"
+}
+
+test_chmod_command() {
+    touch test.txt || return 1
+
+    run_shell "mychmod 755 test.txt" || return 1
+
+    [[ "$(stat -c %a test.txt)" == "755" ]] || return 1
+
+    run_shell "mychmod 644 test.txt" || return 1
+
+    [[ "$(stat -c %a test.txt)" == "644" ]]
+}
+
+test_umask_command() {
+    run_shell "myumask 0027" || return 1
+    grep -qx 'Resulting mode: 0640' stdout.txt || return 1
+
+    run_shell "myumask 0022" || return 1
+    grep -qx 'Resulting mode: 0644' stdout.txt || return 1
+
+    run_shell "myumask 0077" || return 1
+    grep -qx 'Resulting mode: 0600' stdout.txt
+}
+
+test_unlink_command() {
+    printf 'Hello' > test.txt
+
+    run_shell "myunlink test.txt" || return 1
+
+    [[ ! -e test.txt ]]
+}
+
+test_unlink_open_descriptor() {
+    gcc -D_POSIX_C_SOURCE=200809L \
+        -std=c11 -Wall -Wextra -Wpedantic \
+        "$PROJECT_ROOT/tests/test_unlink.c" \
+        -o test_unlink || return 1
+
+    ./test_unlink > stdout.txt 2> stderr.txt || return 1
+
+    grep -q "Unlink demonstration PASSED" stdout.txt
+}
+
+test_invalid_permissions() {
+    touch test.txt || return 1
+
+    expect_status 2 "mychmod 999 test.txt" || return 1
+    grep -q "invalid mode" stderr.txt || return 1
+
+    expect_status 2 "myumask 888" || return 1
+    grep -q "invalid mask" stderr.txt
+}
+
+test_file_operation_errors() {
+    printf 'Hello' > regular.txt
+
+    expect_status 1 "mylink missing.txt hard.txt" || return 1
+
+    expect_status 1 "myreadlink regular.txt" || return 1
+
+    expect_status 1 "myunlink missing.txt" || return 1
+
+    expect_status 2 "mysymlink" || return 1
+
+    expect_status 2 "mychmod" || return 1
+
+    expect_status 2 "myumask"
+}
+
+echo
+echo "=== FILE AND LINK OPERATIONS ==="
+
+run_test "Hard link creation and inode verification" test_hard_link
+run_test "Symbolic link creation" test_symbolic_link
+run_test "Symbolic link target reading" test_read_link
+run_test "File permission modification" test_chmod_command
+run_test "Umask permission verification" test_umask_command
+run_test "File removal with unlink" test_unlink_command
+run_test "Open descriptor after unlink" test_unlink_open_descriptor
+run_test "Invalid permission values" test_invalid_permissions
+run_test "File operation error handling" test_file_operation_errors
+
+# =========================================================
+# I/O BUFFERING BENCHMARK
+# =========================================================
+
+test_benchmark_all_methods() {
+    dd if=/dev/urandom of=source.bin \
+        bs=65537 count=1 status=none || return 1
+
+    run_shell "mycat_bench source.bin output" || return 1
+
+    local methods=(
+        A B_128 B_1024 B_8192 B_65536
+        C D_128 D_1024 D_8192 D_65536
+    )
+
+    local method
+
+    for method in "${methods[@]}"; do
+        local file="output_${method}.bin"
+
+        [[ -f "$file" ]] || return 1
+
+        [[ "$(stat -c %s source.bin)" == \
+           "$(stat -c %s "$file")" ]] || return 1
+
+        cmp -s source.bin "$file" || return 1
+    done
+
+    return 0
+}
+
+test_benchmark_empty_file() {
+    touch empty.bin || return 1
+
+    run_shell "mycat_bench empty.bin output" || return 1
+
+    local files=(output_*.bin)
+
+    [[ ${#files[@]} -eq 10 ]] || return 1
+
+    local file
+
+    for file in "${files[@]}"; do
+        [[ -f "$file" && ! -s "$file" ]] || return 1
+    done
+
+    return 0
+}
+
+test_benchmark_binary_content() {
+    printf '\x00\x01\x7f\x80\xfe\xff\x00' > source.bin
+
+    run_shell "mycat_bench source.bin output" || return 1
+
+    local files=(output_*.bin)
+
+    [[ ${#files[@]} -eq 10 ]] || return 1
+
+    local file
+
+    for file in "${files[@]}"; do
+        cmp -s source.bin "$file" || return 1
+    done
+
+    return 0
+}
+
+test_benchmark_single_method() {
+    printf 'Benchmark test' > source.bin
+
+    run_shell "mycat_bench source.bin output B_8192" ||
+        return 1
+
+    local files=(output_*.bin)
+
+    [[ ${#files[@]} -eq 1 ]] &&
+    [[ -f output_B_8192.bin ]] &&
+    cmp -s source.bin output_B_8192.bin
+}
+
+test_benchmark_recreation() {
+    printf 'Previous longer file content' > output_A.bin
+    printf 'New' > source.bin
+
+    run_shell "mycat_bench source.bin output A" ||
+        return 1
+
+    cmp -s source.bin output_A.bin &&
+    [[ "$(stat -c %s output_A.bin)" == "3" ]]
+}
+
+test_benchmark_invalid_input() {
+    printf 'Hello' > source.bin
+    mkdir directory || return 1
+
+    expect_status 1 "mycat_bench missing.bin output" ||
+        return 1
+
+    expect_status 2 "mycat_bench source.bin output XYZ" ||
+        return 1
+
+    expect_status 1 "mycat_bench directory output" ||
+        return 1
+
+    expect_status 2 "mycat_bench"
+}
+
+test_benchmark_source_protection() {
+    printf 'Protected data' > source.bin
+
+    ln source.bin output_A.bin || return 1
+
+    expect_status 1 "mycat_bench source.bin output A" ||
+        return 1
+
+    printf 'Protected data' | cmp -s - source.bin
+}
+
+echo
+echo "=== I/O BUFFERING BENCHMARK ==="
+
+run_test "All methods and buffer sizes" test_benchmark_all_methods
+run_test "Empty source file" test_benchmark_empty_file
+run_test "Binary content preservation" test_benchmark_binary_content
+run_test "Single method execution" test_benchmark_single_method
+run_test "Existing target recreation" test_benchmark_recreation
+run_test "Invalid benchmark inputs" test_benchmark_invalid_input
+run_test "Source file protection" test_benchmark_source_protection
 
 echo
 echo "============================================"
@@ -463,10 +806,6 @@ echo "Skipped: $SKIPPED"
 echo "Total:   $((PASSED + FAILED + SKIPPED))"
 
 echo
-echo "Pending teammate test groups:"
-echo " - Inode tracking and hard-link deduplication"
-echo " - File and link operations"
-echo " - I/O buffering benchmark"
 
 if [[ "$FAILED" -ne 0 ]]; then
     echo "RESULT: FAIL"
