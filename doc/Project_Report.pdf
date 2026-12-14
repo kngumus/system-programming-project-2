@@ -1,0 +1,435 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 5 /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 4117 >>
+stream
+0.02 0.4 0.43 rg 44 803 507 2 re f
+0.02 0.4 0.43 rg BT /F2 9 Tf 44 784 Td (SAKARYA UNIVERSITY    /    SOFTWARE ENGINEERING) Tj ET
+0.25 0.34 0.42 rg BT /F2 9 Tf 430 784 Td (SYS PROG     /     2026-27) Tj ET
+0.07 0.16 0.25 rg BT /F2 23 Tf 44 741 Td (Mini-shell and file system analysis) Tj ET
+0.93 0.96 0.97 rg 44 53 507 1 re f
+0.25 0.34 0.42 rg BT /F2 9 Tf 44 36 Td (SYSTEM PROGRAMMING    /    PROJECT 2                                      14 DEC 2026) Tj ET
+0.02 0.4 0.43 rg BT /F2 9 Tf 507 36 Td (01  /  05) Tj ET
+0.25 0.34 0.42 rg BT /F2 10 Tf 44 716 Td (TEAM    /    kngumus \(Naz\)   +   Zeynep Burhan \(ZeyBr\)) Tj ET
+0.02 0.4 0.43 rg BT /F2 14 Tf 44 672 Td (1   Problem and objective) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 651 Td (A command interpreter must route output without changing its own descriptors. A directory scan) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 636 Td (must distinguish names from files. We built a C11 mini-shell to test both properties and measured) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 621 Td (how directory layout and I/O granularity affect execution time on Linux.) Tj ET
+0.02 0.4 0.43 rg BT /F2 14 Tf 44 586 Td (2   Technical background) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 565 Td (Descriptors 0, 1 and 2 represent standard input, output and error. After fork\(\), the child inherits) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 550 Td (references to the same open file descriptions. dup2\(\) replaces a descriptor with a reference to the) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 535 Td (current source. A later reassignment of the source does not move the duplicate.) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 510 Td (A hard link adds a name for an existing inode. A symbolic link stores a path. lstat\(\) describes the) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 495 Td (link itself, while stat\(\) follows its target. The pair \(st_dev, st_ino\) identifies a file across devices.) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 480 Td (We measure logical bytes from st_size, including sparse regions.) Tj ET
+0.02 0.4 0.43 rg BT /F2 14 Tf 44 445 Td (3   Architecture and team responsibilities) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 424 Td (Naz implemented the parser, process loop, ordered redirection, myls -F and directory traversal.) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 409 Td (She designed the 25 baseline tests and ran E1 and E2. Zeynep implemented the inode visitor,) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 394 Td (integrated mydu, added file operations and the copy benchmark, contributed 22 test scenarios and) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 379 Td (ran E3 and E4.) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 354 Td (main.c starts shell_run\(\). The parser converts quoted input into an argument vector and a) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 339 Td (separate list of redirections. In the child, redirection.c applies the list before shell.c dispatches a) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 324 Td (built-in or calls execvp\(\). The parent waits with waitpid\(\) before reading the next line.) Tj ET
+0.02 0.4 0.43 rg BT /F2 14 Tf 44 289 Td (4   Design decisions) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 268 Td (Process isolation keeps descriptor changes local to the child. The shell handles exit in the parent.) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 253 Td (Built-ins flush stdout before _exit\(\). Redirection supports input, truncation, append, standard error,) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 238 Td (descriptor duplication and numbered output. Temporary descriptors close after duplication unless) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 223 Td (open\(\) already returned the target descriptor.) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 198 Td (Directory entries are copied before the next readdir\(\) call. myls -F sorts visible names and marks) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 183 Td (directories, symbolic links and executable files. The walker queues paths on a stack, closes each) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 168 Td (directory stream before opening another, and reports partial totals on recoverable errors.) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 4041 >>
+stream
+0.02 0.4 0.43 rg 44 803 507 2 re f
+0.02 0.4 0.43 rg BT /F2 9 Tf 44 784 Td (SAKARYA UNIVERSITY    /    SOFTWARE ENGINEERING) Tj ET
+0.25 0.34 0.42 rg BT /F2 9 Tf 430 784 Td (SYS PROG     /     2026-27) Tj ET
+0.07 0.16 0.25 rg BT /F2 23 Tf 44 741 Td (Design and experimental method) Tj ET
+0.93 0.96 0.97 rg 44 53 507 1 re f
+0.25 0.34 0.42 rg BT /F2 9 Tf 44 36 Td (SYSTEM PROGRAMMING    /    PROJECT 2                                      14 DEC 2026) Tj ET
+0.02 0.4 0.43 rg BT /F2 9 Tf 507 36 Td (02  /  05) Tj ET
+0.02 0.4 0.43 rg BT /F2 14 Tf 44 706 Td (4   File identity, permissions and copying) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 685 Td (The visitor runs before a directory is opened or a regular file is counted. It stores device and) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 670 Td (inode pairs in a chained hash table starting with 128 buckets. The table doubles as it fills. Each) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 655 Td (invocation frees its own tracker. Both modes skip repeated directories. An inaccessible directory) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 640 Td (marked before open is not retried under an alias.) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 615 Td (Default mydu counts each regular file once. The -n option counts every regular file name. Both) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 600 Td (include hidden files and skip symbolic links. readlink\(\) uses a growing buffer with explicit) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 585 Td (termination. myumask demonstrates a mask on a temporary file and restores the previous mask.) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 560 Td (The copy module retries interrupted system calls and loops over short writes. Character input) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 545 Td (uses int to distinguish byte 255 from EOF. The stdio paths check stream errors, flush output and) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 530 Td (check close results. Each method has a separate destination.) Tj ET
+0.02 0.4 0.43 rg BT /F2 14 Tf 44 495 Td (5   Experimental method) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 474 Td (Both machines ran WSL2, Linux 6.18.58.1, ext4, GCC 13.3.0 and Python 3.12.3. E1 and E2 used) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 459 Td (Ubuntu 24.04.3, an Intel Core i5-1035G1 and 11 GiB of visible memory. E3 and E4 used the) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 444 Td (second WSL setup. The E4 log records Ubuntu 24.04.1, an Intel Core i5-11320H and 7.7 GiB.) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 429 Td (Comparisons are within experiments.) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 404 Td (RQ1 / E1. Does order change output destinations? H4 predicts that reversing two operators) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 389 Td (changes where stderr goes. Five configurations ran three times each with the same command) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 374 Td (emitting STDOUT and STDERR. We captured both streams, file contents and exit status in) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 359 Td (isolated directories.) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 334 Td (RQ2 / E2. How do file count and maximum depth affect traversal time? Nine trees each held 41) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 319 Td (directories and 1 KiB sparse files without hard links. A chain set depth, with remaining directories) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 304 Td (at the root. After one warm-up per tree, five shuffled trials timed each full mydu -n invocation) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 289 Td (with perf_counter_ns\(\).) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 264 Td (RQ3 / E3. Does counting names inflate logical size? H3 predicts double counting. We kept 100) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 249 Td (distinct 1 KiB files and varied the number of extra hard links in a nested directory. Each tree ran) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 234 Td (three times in each mode. Excess is 100 times the difference from the expected total divided by) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 219 Td (that total.) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 6128 >>
+stream
+0.02 0.4 0.43 rg 44 803 507 2 re f
+0.02 0.4 0.43 rg BT /F2 9 Tf 44 784 Td (SAKARYA UNIVERSITY    /    SOFTWARE ENGINEERING) Tj ET
+0.25 0.34 0.42 rg BT /F2 9 Tf 430 784 Td (SYS PROG     /     2026-27) Tj ET
+0.07 0.16 0.25 rg BT /F2 23 Tf 44 741 Td (Redirection and directory traversal) Tj ET
+0.93 0.96 0.97 rg 44 53 507 1 re f
+0.25 0.34 0.42 rg BT /F2 9 Tf 44 36 Td (SYSTEM PROGRAMMING    /    PROJECT 2                                      14 DEC 2026) Tj ET
+0.02 0.4 0.43 rg BT /F2 9 Tf 507 36 Td (03  /  05) Tj ET
+0.02 0.4 0.43 rg BT /F2 14 Tf 44 706 Td (5   Copy experiment and timing scope) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 685 Td (RQ4 / E4. How do interface and block size affect copying? H1 predicts that one-byte system) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 670 Td (calls are slower than block calls. H2 predicts diminishing gains from larger blocks. Three shuffled) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 655 Td (rounds used the same random 20 MiB file, ten configurations and fresh targets. Each output) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 640 Td (passed a size and byte comparison outside the timed interval.) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 615 Td (The E4 runner launched one mycat_bench command per shell. perf_counter\(\) measured launch) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 600 Td (through exit, including parsing, copying, flushing and closing. Child CPU times came from) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 585 Td (getrusage\(\). No cache clearing or fsync was used. Source creation and old target removal were) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 570 Td (excluded.) Tj ET
+0.02 0.4 0.43 rg BT /F2 14 Tf 44 535 Td (6   Results    /    E1 and E2) Tj ET
+0.25 0.34 0.42 rg BT /F2 10 Tf 44 514 Td (Table 1. Destinations of the two markers in E1. All three trials per row passed.) Tj ET
+0.07 0.16 0.25 rg 44 491 507 18 re f
+1 1 1 rg BT /F2 9.3 Tf 50 497 Td (Operators) Tj ET
+1 1 1 rg BT /F2 9.3 Tf 178 497 Td (Original stdout) Tj ET
+1 1 1 rg BT /F2 9.3 Tf 289 497 Td (Original stderr) Tj ET
+1 1 1 rg BT /F2 9.3 Tf 400 497 Td (File contents) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 479 Td (None) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 178 479 Td (STDOUT) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 289 479 Td (STDERR) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 400 479 Td (No file) Tj ET
+0.93 0.96 0.97 rg 44 455 507 18 re f
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 461 Td (> out.txt) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 178 461 Td (Empty) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 289 461 Td (STDERR) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 400 461 Td (STDOUT) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 443 Td (2> out.txt) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 178 443 Td (STDOUT) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 289 443 Td (Empty) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 400 443 Td (STDERR) Tj ET
+0.93 0.96 0.97 rg 44 419 507 18 re f
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 425 Td (> out.txt 2>&1) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 178 425 Td (Empty) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 289 425 Td (Empty) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 400 425 Td (STDOUT, STDERR) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 407 Td (2>&1 > out.txt) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 178 407 Td (STDERR) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 289 407 Td (Empty) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 400 407 Td (STDOUT) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 377 Td (Table 1 supports H4 in all 15 trials. When duplication occurs first, descriptor 2 keeps the original) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 362 Td (output destination. When the file opens first, both streams enter the file.) Tj ET
+0.25 0.34 0.42 rg BT /F2 10 Tf 44 337 Td (Table 2. E2 mean elapsed time in ms \(sample SD in parentheses\), five trials per cell.) Tj ET
+0.07 0.16 0.25 rg 44 314 507 18 re f
+1 1 1 rg BT /F2 9.3 Tf 50 320 Td (Files) Tj ET
+1 1 1 rg BT /F2 9.3 Tf 145 320 Td (Depth 1) Tj ET
+1 1 1 rg BT /F2 9.3 Tf 272 320 Td (Depth 10) Tj ET
+1 1 1 rg BT /F2 9.3 Tf 400 320 Td (Depth 40) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 302 Td (100) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 145 302 Td (2.180 \(0.113\)) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 272 302 Td (2.236 \(0.099\)) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 400 302 Td (2.292 \(0.066\)) Tj ET
+0.93 0.96 0.97 rg 44 278 507 18 re f
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 284 Td (1,000) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 145 284 Td (4.025 \(0.346\)) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 272 284 Td (4.041 \(0.260\)) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 400 284 Td (5.009 \(0.453\)) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 266 Td (5,000) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 145 266 Td (12.163 \(0.721\)) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 272 266 Td (12.342 \(1.065\)) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 400 266 Td (15.786 \(0.506\)) Tj ET
+0.25 0.34 0.42 rg BT /F2 10 Tf 44 236 Td (Figure 1. E2 mean time in ms at depth 1 \(teal\) and depth 40 \(orange\).) Tj ET
+0.07 0.16 0.25 rg BT /F2 10 Tf 46 213 Td (100 files) Tj ET
+0.02 0.4 0.43 rg 135 217 46.325 8 re f
+0.02 0.4 0.43 rg BT /F2 8.5 Tf 186.325 218 Td (2.18) Tj ET
+0.75 0.30 0.09 rg 135 207 48.705 8 re f
+0.75 0.30 0.09 rg BT /F2 8.5 Tf 188.70499999999998 208 Td (2.292) Tj ET
+0.07 0.16 0.25 rg BT /F2 10 Tf 46 186 Td (1,000 files) Tj ET
+0.02 0.4 0.43 rg 135 190 85.53125000000001 8 re f
+0.02 0.4 0.43 rg BT /F2 8.5 Tf 225.53125 191 Td (4.025) Tj ET
+0.75 0.30 0.09 rg 135 180 106.44125000000001 8 re f
+0.75 0.30 0.09 rg BT /F2 8.5 Tf 246.44125000000003 181 Td (5.009) Tj ET
+0.07 0.16 0.25 rg BT /F2 10 Tf 46 159 Td (5,000 files) Tj ET
+0.02 0.4 0.43 rg 135 163 258.46375 8 re f
+0.02 0.4 0.43 rg BT /F2 8.5 Tf 398.46375 164 Td (12.163) Tj ET
+0.75 0.30 0.09 rg 135 153 335.4525 8 re f
+0.75 0.30 0.09 rg BT /F2 8.5 Tf 475.4525 154 Td (15.786) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 129 Td (Table 2 and Figure 1 show a 5.58-fold increase from 100 to 5,000 files at depth 1. All 45 trials) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 114 Td (returned the expected counts and size with zero errors. These baseline timings precede the) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 99 Td (directory tracker integration.) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Length 9390 >>
+stream
+0.02 0.4 0.43 rg 44 803 507 2 re f
+0.02 0.4 0.43 rg BT /F2 9 Tf 44 784 Td (SAKARYA UNIVERSITY    /    SOFTWARE ENGINEERING) Tj ET
+0.25 0.34 0.42 rg BT /F2 9 Tf 430 784 Td (SYS PROG     /     2026-27) Tj ET
+0.07 0.16 0.25 rg BT /F2 23 Tf 44 741 Td (File identity and copy timings) Tj ET
+0.93 0.96 0.97 rg 44 53 507 1 re f
+0.25 0.34 0.42 rg BT /F2 9 Tf 44 36 Td (SYSTEM PROGRAMMING    /    PROJECT 2                                      14 DEC 2026) Tj ET
+0.02 0.4 0.43 rg BT /F2 9 Tf 507 36 Td (04  /  05) Tj ET
+0.02 0.4 0.43 rg BT /F2 14 Tf 44 706 Td (6   Results    /    E3 and E4) Tj ET
+0.25 0.34 0.42 rg BT /F2 10 Tf 44 685 Td (Table 3. E3 mean logical sizes by number of additional hard links. Expected size was 100 KiB.) Tj ET
+0.07 0.16 0.25 rg 44 662 507 18 re f
+1 1 1 rg BT /F2 9.3 Tf 50 668 Td (Extra links) Tj ET
+1 1 1 rg BT /F2 9.3 Tf 164 668 Td (Tracked \(KiB\)) Tj ET
+1 1 1 rg BT /F2 9.3 Tf 298 668 Td (Untracked \(KiB\)) Tj ET
+1 1 1 rg BT /F2 9.3 Tf 445 668 Td (Excess) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 650 Td (0) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 164 650 Td (100) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 298 650 Td (100) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 445 650 Td (0%) Tj ET
+0.93 0.96 0.97 rg 44 626 507 18 re f
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 632 Td (25) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 164 632 Td (100) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 298 632 Td (125) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 445 632 Td (25%) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 614 Td (50) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 164 614 Td (100) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 298 614 Td (150) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 445 614 Td (50%) Tj ET
+0.93 0.96 0.97 rg 44 590 507 18 re f
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 596 Td (100) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 164 596 Td (100) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 298 596 Td (200) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 445 596 Td (100%) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 578 Td (200) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 164 578 Td (100) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 298 578 Td (300) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 445 578 Td (200%) Tj ET
+0.25 0.34 0.42 rg BT /F2 10 Tf 44 548 Td (Figure 2. E3 mean size in KiB with tracking \(teal\) and without tracking \(orange\).) Tj ET
+0.07 0.16 0.25 rg BT /F2 10 Tf 46 525 Td (0 links) Tj ET
+0.02 0.4 0.43 rg 135 529 113.33333333333333 8 re f
+0.02 0.4 0.43 rg BT /F2 8.5 Tf 253.33333333333331 530 Td (100) Tj ET
+0.75 0.30 0.09 rg 135 519 113.33333333333333 8 re f
+0.75 0.30 0.09 rg BT /F2 8.5 Tf 253.33333333333331 520 Td (100) Tj ET
+0.07 0.16 0.25 rg BT /F2 10 Tf 46 498 Td (25 links) Tj ET
+0.02 0.4 0.43 rg 135 502 113.33333333333333 8 re f
+0.02 0.4 0.43 rg BT /F2 8.5 Tf 253.33333333333331 503 Td (100) Tj ET
+0.75 0.30 0.09 rg 135 492 141.66666666666666 8 re f
+0.75 0.30 0.09 rg BT /F2 8.5 Tf 281.66666666666663 493 Td (125) Tj ET
+0.07 0.16 0.25 rg BT /F2 10 Tf 46 471 Td (50 links) Tj ET
+0.02 0.4 0.43 rg 135 475 113.33333333333333 8 re f
+0.02 0.4 0.43 rg BT /F2 8.5 Tf 253.33333333333331 476 Td (100) Tj ET
+0.75 0.30 0.09 rg 135 465 170 8 re f
+0.75 0.30 0.09 rg BT /F2 8.5 Tf 310 466 Td (150) Tj ET
+0.07 0.16 0.25 rg BT /F2 10 Tf 46 444 Td (100 links) Tj ET
+0.02 0.4 0.43 rg 135 448 113.33333333333333 8 re f
+0.02 0.4 0.43 rg BT /F2 8.5 Tf 253.33333333333331 449 Td (100) Tj ET
+0.75 0.30 0.09 rg 135 438 226.66666666666666 8 re f
+0.75 0.30 0.09 rg BT /F2 8.5 Tf 366.66666666666663 439 Td (200) Tj ET
+0.07 0.16 0.25 rg BT /F2 10 Tf 46 417 Td (200 links) Tj ET
+0.02 0.4 0.43 rg 135 421 113.33333333333333 8 re f
+0.02 0.4 0.43 rg BT /F2 8.5 Tf 253.33333333333331 422 Td (100) Tj ET
+0.75 0.30 0.09 rg 135 411 340 8 re f
+0.75 0.30 0.09 rg BT /F2 8.5 Tf 480 412 Td (300) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 387 Td (Table 3 and Figure 2 support H3. Both modes agreed for the control tree. With 200 extra names,) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 372 Td (the untracked total tripled. The tracked total remained 100 KiB in all 15 tracked runs. Each extra) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 357 Td (name added exactly 1 KiB here because the files had equal sizes.) Tj ET
+0.25 0.34 0.42 rg BT /F2 10 Tf 44 332 Td (Table 4. E4 times in seconds. Runs show elapsed time. The last three columns are means.) Tj ET
+0.07 0.16 0.25 rg 44 310 507 17 re f
+1 1 1 rg BT /F2 9.3 Tf 50 315 Td (Method) Tj ET
+1 1 1 rg BT /F2 9.3 Tf 124 315 Td (Run 1) Tj ET
+1 1 1 rg BT /F2 9.3 Tf 196 315 Td (Run 2) Tj ET
+1 1 1 rg BT /F2 9.3 Tf 268 315 Td (Run 3) Tj ET
+1 1 1 rg BT /F2 9.3 Tf 340 315 Td (Real) Tj ET
+1 1 1 rg BT /F2 9.3 Tf 412 315 Td (User) Tj ET
+1 1 1 rg BT /F2 9.3 Tf 484 315 Td (System) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 298 Td (A) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 124 298 Td (22.296893) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 196 298 Td (21.522822) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 268 298 Td (21.618194) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 340 298 Td (21.812636) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 412 298 Td (2.043135) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 484 298 Td (19.763705) Tj ET
+0.93 0.96 0.97 rg 44 276 507 17 re f
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 281 Td (B_128) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 124 281 Td (0.193416) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 196 281 Td (0.171436) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 268 281 Td (0.178496) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 340 281 Td (0.181116) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 412 281 Td (0.020489) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 484 281 Td (0.159250) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 264 Td (B_1024) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 124 264 Td (0.039044) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 196 264 Td (0.033725) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 268 264 Td (0.031258) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 340 264 Td (0.034676) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 412 264 Td (0.006133) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 484 264 Td (0.028336) Tj ET
+0.93 0.96 0.97 rg 44 242 507 17 re f
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 247 Td (B_8192) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 124 247 Td (0.013737) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 196 247 Td (0.011674) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 268 247 Td (0.011792) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 340 247 Td (0.012401) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 412 247 Td (0.000808) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 484 247 Td (0.009078) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 230 Td (B_65536) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 124 230 Td (0.010495) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 196 230 Td (0.007611) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 268 230 Td (0.008575) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 340 230 Td (0.008894) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 412 230 Td (0.000821) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 484 230 Td (0.005488) Tj ET
+0.93 0.96 0.97 rg 44 208 507 17 re f
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 213 Td (C) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 124 213 Td (0.130072) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 196 213 Td (0.124687) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 268 213 Td (0.117193) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 340 213 Td (0.123984) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 412 213 Td (0.094890) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 484 213 Td (0.028110) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 196 Td (D_128) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 124 196 Td (0.021717) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 196 196 Td (0.027161) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 268 196 Td (0.022627) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 340 196 Td (0.023835) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 412 196 Td (0.008058) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 484 196 Td (0.013285) Tj ET
+0.93 0.96 0.97 rg 44 174 507 17 re f
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 179 Td (D_1024) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 124 179 Td (0.018440) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 196 179 Td (0.019518) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 268 179 Td (0.016421) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 340 179 Td (0.018126) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 412 179 Td (0.000759) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 484 179 Td (0.016006) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 162 Td (D_8192) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 124 162 Td (0.016874) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 196 162 Td (0.014340) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 268 162 Td (0.017068) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 340 162 Td (0.016094) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 412 162 Td (0.004750) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 484 162 Td (0.010504) Tj ET
+0.93 0.96 0.97 rg 44 140 507 17 re f
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 50 145 Td (D_65536) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 124 145 Td (0.010144) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 196 145 Td (0.009815) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 268 145 Td (0.008799) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 340 145 Td (0.009586) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 412 145 Td (0.000497) Tj ET
+0.07 0.16 0.25 rg BT /F1 9.3 Tf 484 145 Td (0.007355) Tj ET
+0.07 0.16 0.25 rg BT /F1 10.5 Tf 44 116 Td (A and B use read/write. C uses fgetc/fputc and D uses fread/fwrite. Suffixes specify bytes. Table 4) Tj ET
+0.07 0.16 0.25 rg BT /F1 10.5 Tf 44 101.5 Td (shows 21.813 s for A versus 0.181 s for B at 128 B. System CPU time alone averaged 19.764 s for A.) Tj ET
+0.07 0.16 0.25 rg BT /F1 10.5 Tf 44 87 Td (Character stdio took 0.124 s on average.) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 11 0 R >>
+endobj
+13 0 obj
+<< /Length 5012 >>
+stream
+0.02 0.4 0.43 rg 44 803 507 2 re f
+0.02 0.4 0.43 rg BT /F2 9 Tf 44 784 Td (SAKARYA UNIVERSITY    /    SOFTWARE ENGINEERING) Tj ET
+0.25 0.34 0.42 rg BT /F2 9 Tf 430 784 Td (SYS PROG     /     2026-27) Tj ET
+0.07 0.16 0.25 rg BT /F2 23 Tf 44 741 Td (What the measurements establish) Tj ET
+0.93 0.96 0.97 rg 44 53 507 1 re f
+0.25 0.34 0.42 rg BT /F2 9 Tf 44 36 Td (SYSTEM PROGRAMMING    /    PROJECT 2                                      14 DEC 2026) Tj ET
+0.02 0.4 0.43 rg BT /F2 9 Tf 507 36 Td (05  /  05) Tj ET
+0.02 0.4 0.43 rg BT /F2 14 Tf 44 706 Td (7   Discussion and validation) Tj ET
+0.25 0.34 0.42 rg BT /F2 10 Tf 44 685 Td (Figure 3. E4 mean elapsed time in ms for block system calls \(teal\) and stdio \(orange\).) Tj ET
+0.07 0.16 0.25 rg BT /F2 10 Tf 46 662 Td (128 B) Tj ET
+0.02 0.4 0.43 rg 135 666 332.86183783783787 8 re f
+0.02 0.4 0.43 rg BT /F2 8.5 Tf 472.86183783783787 667 Td (181.116) Tj ET
+0.75 0.30 0.09 rg 135 656 43.80486486486487 8 re f
+0.75 0.30 0.09 rg BT /F2 8.5 Tf 183.80486486486487 657 Td (23.835) Tj ET
+0.07 0.16 0.25 rg BT /F2 10 Tf 46 635 Td (1 KiB) Tj ET
+0.02 0.4 0.43 rg 135 639 63.72886486486487 8 re f
+0.02 0.4 0.43 rg BT /F2 8.5 Tf 203.72886486486487 640 Td (34.676) Tj ET
+0.75 0.30 0.09 rg 135 629 33.31264864864865 8 re f
+0.75 0.30 0.09 rg BT /F2 8.5 Tf 173.31264864864863 630 Td (18.126) Tj ET
+0.07 0.16 0.25 rg BT /F2 10 Tf 46 608 Td (8 KiB) Tj ET
+0.02 0.4 0.43 rg 135 612 22.791027027027027 8 re f
+0.02 0.4 0.43 rg BT /F2 8.5 Tf 162.79102702702704 613 Td (12.401) Tj ET
+0.75 0.30 0.09 rg 135 602 29.57816216216216 8 re f
+0.75 0.30 0.09 rg BT /F2 8.5 Tf 169.57816216216216 603 Td (16.094) Tj ET
+0.07 0.16 0.25 rg BT /F2 10 Tf 46 581 Td (64 KiB) Tj ET
+0.02 0.4 0.43 rg 135 585 16.34572972972973 8 re f
+0.02 0.4 0.43 rg BT /F2 8.5 Tf 156.34572972972973 586 Td (8.894) Tj ET
+0.75 0.30 0.09 rg 135 575 17.617513513513515 8 re f
+0.75 0.30 0.09 rg BT /F2 8.5 Tf 157.61751351351353 576 Td (9.586) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 551 Td (H1 was supported. Even the smallest block configuration reduced mean time by a factor of 120.4) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 536 Td (relative to A. Copying 20 MiB one byte at a time requires about 41.9 million data calls. B spreads) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 521 Td (the system call overhead across a block. Internal stdio buffering helps explain why C) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 506 Td (outperformed A despite processing individual characters.) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 481 Td (Figure 3 supports H2. Each eightfold buffer increase in B yielded a smaller speedup, from 5.22 to) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 466 Td (2.80 to 1.39 times. D had lower means at 128 B and 1 KiB. B had lower means at 8 and 64 KiB. At) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 451 Td (64 KiB, the ranges overlap \(7.61-10.50 ms for B and 8.80-10.14 ms for D\). Three trials cannot) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 436 Td (establish a consistent winner.) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 411 Td (E2 includes shell startup. At 5,000 files, depth 40 took 29.8% longer than depth 1. Longer path) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 396 Td (resolution could contribute. Cache state, scheduling and WSL load can also affect short runs. E4) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 381 Td (measured cached writes through close, so its results do not establish durable disk throughput.) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 356 Td (The non-root regression run passed 47 of 47 scenarios with no skips. After unlink\(\), the path) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 341 Td (returned ENOENT and the open descriptor showed zero links, yet the original data remained) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 326 Td (readable. The test closed the last reference. Valgrind found no lost blocks or extra open) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 311 Td (descriptors in the recorded checks. Child processes retained reachable allocations at exit.) Tj ET
+0.02 0.4 0.43 rg BT /F2 14 Tf 44 276 Td (8   Conclusion and future work) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 255 Td (Redirection order determined stream routing. Counting inode pairs prevented size inflation, and) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 240 Td (batching I/O reduced elapsed time. Future tests should repeat E2 with the integrated tracker,) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 225 Td (isolate shell startup and compare cached copies with synchronized writes across several file) Tj ET
+0.07 0.16 0.25 rg BT /F1 11 Tf 44 210 Td (sizes.) Tj ET
+0.25 0.34 0.42 rg BT /F2 10 Tf 44 185 Td (Reproduction from the repository root) Tj ET
+0.07 0.16 0.25 rg BT /F1 10 Tf 44 169 Td (Run make and make test. Use python3 with experiments/run_student1.py for E1 and E2,) Tj ET
+0.07 0.16 0.25 rg BT /F1 10 Tf 44 155 Td (experiments/E3_inode/run_e3.py for E3 and experiments/E4_benchmark/run_e4.py for E4. Preserve the) Tj ET
+0.07 0.16 0.25 rg BT /F1 10 Tf 44 141 Td (original CSV files before regenerating them.) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 13 0 R >>
+endobj
+xref
+0 15
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000142 00000 n 
+0000000239 00000 n 
+0000000341 00000 n 
+0000004509 00000 n 
+0000004645 00000 n 
+0000008737 00000 n 
+0000008873 00000 n 
+0000015052 00000 n 
+0000015189 00000 n 
+0000024631 00000 n 
+0000024769 00000 n 
+0000029833 00000 n 
+trailer
+<< /Size 15 /Root 1 0 R >>
+startxref
+29971
+%%EOF
